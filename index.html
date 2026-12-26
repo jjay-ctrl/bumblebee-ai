@@ -37,13 +37,28 @@ button{cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:
 .note{font-size:10px;color:var(--muted);line-height:1.6;margin:12px 0 0}
 .diagnostics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.diag{background:#0b1118;border:1px solid var(--line);padding:12px;border-radius:10px;font-size:10px;color:var(--muted)}.diag strong{display:block;color:var(--green);font-size:10px;letter-spacing:1px;margin-top:6px}
 footer{text-align:center;padding:24px;color:#667382;font-size:9px;letter-spacing:2px}
+
+.forecast{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.forecast-day{background:#0b1118;border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.forecast-day b{display:block;color:var(--gold);font-size:12px;margin:7px 0}
+.forecast-day small{color:var(--muted);font-size:9px}
+.vehicle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vehicle-grid label{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;margin:0 0 6px}
+.vehicle-grid input{width:100%}
+.vehicle-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.vehicle-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.vehicle-stat{background:#0b1118;border:1px solid var(--line);border-radius:10px;padding:12px}
+.vehicle-stat small{display:block;color:var(--muted);font-size:9px}
+.vehicle-stat b{display:block;color:var(--gold);font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+@media(max-width:520px){.forecast{grid-template-columns:repeat(5,minmax(58px,1fr));overflow-x:auto}.vehicle-summary{grid-template-columns:1fr 1fr}.vehicle-grid{grid-template-columns:1fr}}
+
 @media(max-width:720px){header{padding:0 4vw}.hero,.grid{grid-template-columns:1fr}.core{min-height:280px}.metrics{grid-template-columns:1fr 1fr}main{padding-top:18px}.topline{font-size:8px}}
 </style>
 </head>
 <body>
 <header><div class="brand">BUMBLEBEE<small>AUTOBOT PERSONAL SYSTEM</small></div><div class="status" id="status"><i class="dot"></i>ALL SYSTEMS READY</div></header>
 <main>
-<div class="topline"><span>PERSONAL ASSISTANT // BUILD 02</span><span id="clock">--:--:--</span></div>
+<div class="topline"><span>PERSONAL ASSISTANT // BUILD 03</span><span id="clock">--:--:--</span></div>
 <section class="hero">
  <div class="card core"><div class="emblem">B</div><h1>BEE ONLINE</h1><div class="sub">YOUR AUTOBOT COMPANION</div></div>
  <div class="card"><div class="section-title">LIVE SYSTEM TELEMETRY</div><div class="metrics">
@@ -51,8 +66,28 @@ footer{text-align:center;padding:24px;color:#667382;font-size:9px;letter-spacing
   <div class="metric"><label>WEATHER</label><strong id="tempMetric">--°</strong><small id="weatherMetric">Tap weather to load</small></div>
   <div class="metric"><label>VOICE SYSTEM</label><strong id="voiceMetric">READY</strong><small>Browser speech engine</small></div>
   <div class="metric"><label>AI CORE</label><strong id="aiMetric">OFFLINE</strong><small id="aiDetail">Secure AI connection not configured</small></div>
- </div></div>
+ </div><div class="section-title" style="margin-top:18px">FIVE-DAY FORECAST</div><div class="forecast" id="forecast"><div class="forecast-day"><small>DAY 1</small><b>--°</b><small>Awaiting weather</small></div><div class="forecast-day"><small>DAY 2</small><b>--°</b><small>Awaiting weather</small></div><div class="forecast-day"><small>DAY 3</small><b>--°</b><small>Awaiting weather</small></div><div class="forecast-day"><small>DAY 4</small><b>--°</b><small>Awaiting weather</small></div><div class="forecast-day"><small>DAY 5</small><b>--°</b><small>Awaiting weather</small></div></div></div>
 </section>
+
+<section class="card" style="margin-top:18px">
+ <div class="section-title">◈ VEHICLE INTELLIGENCE // MANUAL PROFILE</div>
+ <div class="vehicle-grid">
+  <div><label for="vehicleName">VEHICLE NICKNAME</label><input id="vehicleName" placeholder="e.g. Bumblebee"></div>
+  <div><label for="vehicleModel">MAKE / MODEL</label><input id="vehicleModel" placeholder="e.g. Toyota Corolla"></div>
+  <div><label for="vehicleYear">MODEL YEAR</label><input id="vehicleYear" inputmode="numeric" placeholder="e.g. 2020"></div>
+  <div><label for="vehicleOdometer">ODOMETER</label><input id="vehicleOdometer" inputmode="numeric" placeholder="e.g. 42500"></div>
+  <div><label for="vehicleEnergy">FUEL / BATTERY LEVEL (%)</label><input id="vehicleEnergy" type="number" min="0" max="100" placeholder="Optional"></div>
+  <div><label for="vehicleService">NEXT SERVICE NOTE</label><input id="vehicleService" placeholder="e.g. Oil service due soon"></div>
+ </div>
+ <div class="vehicle-actions"><button id="saveVehicle">SAVE VEHICLE PROFILE</button><button class="secondary" id="clearVehicle">CLEAR PROFILE</button></div>
+ <div class="vehicle-summary">
+  <div class="vehicle-stat"><small>VEHICLE</small><b id="vehicleDisplay">NOT SET</b></div>
+  <div class="vehicle-stat"><small>ODOMETER</small><b id="odometerDisplay">—</b></div>
+  <div class="vehicle-stat"><small>ENERGY LEVEL</small><b id="energyDisplay">—</b></div>
+ </div>
+ <p class="note" id="vehicleNote">No vehicle connection detected. You can save information manually; live diagnostics require compatible hardware and a separate supported connection. This dashboard does not control the vehicle.</p>
+</section>
+
 <section class="grid">
  <div class="card"><div class="section-title">◈ COMMUNICATION CHANNEL</div><div class="chat" id="chat"><div class="msg">Bumblebee: Bee online! Systems operational. Good to have you back, driver.</div></div><div class="inputrow"><input id="message" placeholder="Send Bumblebee a message..." autocomplete="off"><button id="sendBtn">SEND</button></div><button class="mic" id="mic">🎙 ACTIVATE VOICE</button><p class="note">Voice recognition depends on browser support and microphone permission. AI chat is currently in offline command mode.</p></div>
  <div class="card"><div class="section-title">◈ AUTOBOT MODULES</div><div class="controls">
@@ -67,10 +102,12 @@ footer{text-align:center;padding:24px;color:#667382;font-size:9px;letter-spacing
 </section>
 <section class="card" style="margin-top:18px"><div class="section-title">◈ SYSTEM DIAGNOSTICS</div><div class="diagnostics"><div class="diag">INTERFACE<strong>ONLINE</strong></div><div class="diag">SPEECH OUTPUT<strong id="speechDiag">AVAILABLE CHECK PENDING</strong></div><div class="diag">WEATHER SERVICE<strong id="weatherDiag">STANDBY</strong></div><div class="diag">AI CONNECTION<strong id="aiDiag">NOT CONFIGURED</strong></div><div class="diag">VEHICLE LINK<strong>NOT CONNECTED</strong></div></div><p class="note">This is a phone-friendly assistant interface, not a vehicle control system. Test it while parked or away from traffic; never interact with the screen while driving.</p></section>
 </main>
-<footer>BUMBLEBEE AI // AUTOBOT INTERFACE // BUILD 02</footer>
+<footer>BUMBLEBEE AI // AUTOBOT INTERFACE // BUILD 03</footer>
 <script>
 const $=id=>document.getElementById(id), chat=$("chat"), input=$("message");
 let recognition=null, carMode=false, audioContext=null;
+let chatHistory=[];
+const VEHICLE_KEY="bumblebee_vehicle_profile_v1";
 function add(text,type="bot"){const el=document.createElement("div");el.className="msg "+type;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
 function speak(text){if(!("speechSynthesis"in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.94;u.pitch=.85;u.onstart=()=>$("status").innerHTML='<i class="dot"></i>TRANSMITTING';u.onend=()=>$("status").innerHTML='<i class="dot"></i>ALL SYSTEMS READY';speechSynthesis.speak(u)}
 async function reply(text){const q=text.toLowerCase();let answer;
@@ -84,7 +121,7 @@ else if(q.includes("music"))answer="Music module ready. Use the music button to 
 else if(q.includes("startup")){startup();return}
 else { const handled=await askOnlineAI(text); if(handled)return; answer="Message received, driver! My online AI brain is not connected yet. Use CONNECT AI CORE to add a secure backend connection. My voice, dashboard, weather and command modules are ready."; }
 add("Bumblebee: "+answer);radioFX();if(!carMode)setTimeout(()=>speak(answer),250)}
-function send(){const t=input.value.trim();if(!t)return;add("You: "+t,"user");input.value="";reply(t)}
+function send(){const t=input.value.trim();if(!t)return;add("You: "+t,"user");chatHistory.push({role:"user",content:t});input.value="";reply(t)}
 $("sendBtn").addEventListener("click",send);input.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
 function radioFX(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext=audioContext||new C();if(audioContext.state==="suspended")audioContext.resume();const n=audioContext.sampleRate*.24,b=audioContext.createBuffer(1,n,audioContext.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=audioContext.createBufferSource(),g=audioContext.createGain();s.buffer=b;g.gain.value=.07;s.connect(g);g.connect(audioContext.destination);s.start()}catch(e){}}
 function startup(){const t="Bee online! Systems operational. Bumblebee is ready, driver.";add("Bumblebee: "+t);radioFX();speak(t)}
@@ -102,13 +139,13 @@ async function askOnlineAI(message){
  if(!endpoint)return false;
  try{
   setAIStatus("CHECKING","Contacting your private AI service…");
-  const response=await fetch(endpoint.replace(/\/$/,"")+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:[]})});
+  const response=await fetch(endpoint.replace(/\/$/,"")+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:chatHistory.slice(-12)})});
   if(!response.ok)throw new Error("Server returned "+response.status);
   const data=await response.json();
   const answer=typeof data.reply==="string"?data.reply:typeof data.response==="string"?data.response:null;
   if(!answer)throw new Error("Expected JSON containing a reply field");
   setAIStatus("ONLINE","Private AI service connected");
-  add("Bumblebee: "+answer);radioFX();if(!carMode)setTimeout(()=>speak(answer),250);return true;
+  add("Bumblebee: "+answer);chatHistory.push({role:"assistant",content:answer});radioFX();if(!carMode)setTimeout(()=>speak(answer),250);return true;
  }catch(error){setAIStatus("ERROR","Connection failed — check backend URL");add("Bumblebee: I couldn't reach the AI service. Check the backend address and that its /chat route is online.");return true}
 }
 async function configureAI(){
@@ -125,9 +162,16 @@ $("connectAI").addEventListener("click",configureAI);
 if(localStorage.getItem(AI_URL_KEY))setAIStatus("OFFLINE","Backend address saved — awaiting first message");
 
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString();$("timeMetric").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});$("dateMetric").textContent=d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})}tick();setInterval(tick,1000);
-async function loadWeather(){if(!navigator.geolocation){$("weatherMetric").textContent="Location unavailable";return}$("weatherDiag").textContent="REQUESTING LOCATION";$("weatherMetric").textContent="Locating…";navigator.geolocation.getCurrentPosition(async p=>{try{const url="https://api.open-meteo.com/v1/forecast?latitude="+p.coords.latitude+"&longitude="+p.coords.longitude+"&current=temperature_2m,weather_code&temperature_unit=fahrenheit";const r=await fetch(url);if(!r.ok)throw Error("Weather request failed");const data=await r.json();const c=data.current;$("tempMetric").textContent=Math.round(c.temperature_2m)+"°F";$("weatherMetric").textContent=weatherName(c.weather_code);$("weatherDiag").textContent="CONNECTED";$("moduleNote").textContent="Weather updated from your approximate device location."}catch(e){$("weatherMetric").textContent="Service unavailable";$("weatherDiag").textContent="ERROR"}},()=>{$("weatherMetric").textContent="Location permission denied";$("weatherDiag").textContent="PERMISSION NEEDED"},{timeout:10000})}
+async function loadWeather(){if(!navigator.geolocation){$("weatherMetric").textContent="Location unavailable";return}$("weatherDiag").textContent="REQUESTING LOCATION";$("weatherMetric").textContent="Locating…";navigator.geolocation.getCurrentPosition(async p=>{try{const url="https://api.open-meteo.com/v1/forecast?latitude="+p.coords.latitude+"&longitude="+p.coords.longitude+"&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&timezone=auto&forecast_days=5";const r=await fetch(url);if(!r.ok)throw Error("Weather request failed");const data=await r.json();const c=data.current;$("tempMetric").textContent=Math.round(c.temperature_2m)+"°F";$("weatherMetric").textContent=weatherName(c.weather_code);$("weatherDiag").textContent="CONNECTED";$("moduleNote").textContent="Weather updated from your device location. Forecast provided by Open-Meteo.";const forecast=data.daily;$("forecast").innerHTML=forecast.time.map((day,i)=>{const label=i===0?"TODAY":new Date(day+"T12:00:00").toLocaleDateString([],{weekday:"short"}).toUpperCase();return '<div class="forecast-day"><small>'+label+'</small><b>'+Math.round(forecast.temperature_2m_max[i])+'° / '+Math.round(forecast.temperature_2m_min[i])+'°</b><small>'+weatherName(forecast.weather_code[i])+' · '+(forecast.precipitation_probability_max[i]??0)+'% rain</small></div>'}).join("")}catch(e){$("weatherMetric").textContent="Service unavailable";$("weatherDiag").textContent="ERROR"}},()=>{$("weatherMetric").textContent="Location permission denied";$("weatherDiag").textContent="PERMISSION NEEDED"},{timeout:10000})}
 function weatherName(code){if(code===0)return"Clear sky";if([1,2,3].includes(code))return"Partly cloudy";if([45,48].includes(code))return"Fog";if([51,53,55,61,63,65,80,81,82].includes(code))return"Rain";if([71,73,75,85,86].includes(code))return"Snow";if([95,96,99].includes(code))return"Thunderstorm";return"Current conditions"}
 $("weatherBtn").onclick=()=>{loadWeather();add("Bumblebee: Weather module activated. Requesting location permission.")};
+
+function renderVehicle(v){$("vehicleDisplay").textContent=v?(v.name||v.model||"SAVED"):"NOT SET";$("odometerDisplay").textContent=v&&v.odometer?v.odometer.toLocaleString()+" mi":"—";$("energyDisplay").textContent=v&&v.energy!==""?v.energy+"%":"—";$("vehicleNote").textContent=v?"Profile saved on this device only. Live vehicle telemetry is not connected. Service note: "+(v.service||"None added"):"No vehicle profile saved. Vehicle data is manual and does not come from the car."}
+function loadVehicleProfile(){try{const v=JSON.parse(localStorage.getItem(VEHICLE_KEY)||"null");if(!v)return;$("vehicleName").value=v.name||"";$("vehicleModel").value=v.model||"";$("vehicleYear").value=v.year||"";$("vehicleOdometer").value=v.odometer||"";$("vehicleEnergy").value=v.energy||"";$("vehicleService").value=v.service||"";renderVehicle(v)}catch(e){renderVehicle(null)}}
+$("saveVehicle").onclick=()=>{const year=$("vehicleYear").value.trim(),energy=$("vehicleEnergy").value.trim(),odo=$("vehicleOdometer").value.trim();if(year&&!/^\d{4}$/.test(year)){add("Bumblebee: Please enter a four-digit model year.");return}if(energy&&(Number(energy)<0||Number(energy)>100)){add("Bumblebee: Energy level must be between 0 and 100 percent.");return}if(odo&&(!Number.isFinite(Number(odo))||Number(odo)<0)){add("Bumblebee: Please enter a valid odometer reading.");return}const v={name:$("vehicleName").value.trim(),model:$("vehicleModel").value.trim(),year,odometer:odo?Number(odo):"",energy,service:$("vehicleService").value.trim()};localStorage.setItem(VEHICLE_KEY,JSON.stringify(v));renderVehicle(v);add("Bumblebee: Vehicle profile saved on this device. Vehicle link remains read-only and disconnected.")};
+$("clearVehicle").onclick=()=>{localStorage.removeItem(VEHICLE_KEY);["vehicleName","vehicleModel","vehicleYear","vehicleOdometer","vehicleEnergy","vehicleService"].forEach(id=>$(id).value="");renderVehicle(null);add("Bumblebee: Local vehicle profile cleared.")};
+loadVehicleProfile();
+
 $("speechDiag").textContent=("speechSynthesis"in window)?"READY":"UNAVAILABLE";
 </script>
 </body>
