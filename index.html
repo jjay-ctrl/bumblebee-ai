@@ -50,7 +50,7 @@ footer{text-align:center;padding:24px;color:#667382;font-size:9px;letter-spacing
   <div class="metric"><label>LOCAL TIME</label><strong id="timeMetric">--:--</strong><small id="dateMetric">Loading date</small></div>
   <div class="metric"><label>WEATHER</label><strong id="tempMetric">--°</strong><small id="weatherMetric">Tap weather to load</small></div>
   <div class="metric"><label>VOICE SYSTEM</label><strong id="voiceMetric">READY</strong><small>Browser speech engine</small></div>
-  <div class="metric"><label>AI CORE</label><strong>OFFLINE</strong><small>Secure AI connection not configured</small></div>
+  <div class="metric"><label>AI CORE</label><strong id="aiMetric">OFFLINE</strong><small id="aiDetail">Secure AI connection not configured</small></div>
  </div></div>
 </section>
 <section class="grid">
@@ -62,9 +62,10 @@ footer{text-align:center;padding:24px;color:#667382;font-size:9px;letter-spacing
   <button class="control" id="music"><b>♫</b><span>MUSIC PLAYER</span></button>
   <button class="control" id="carMode"><b>🚘</b><span>FOCUS MODE</span></button>
   <button class="control" id="stop"><b>■</b><span>STOP VOICE</span></button>
+  <button class="control" id="connectAI"><b>◈</b><span>CONNECT AI CORE</span></button>
  </div><p class="note" id="moduleNote">Modules initialized. Weather uses your browser's location permission and a public forecast service.</p></div>
 </section>
-<section class="card" style="margin-top:18px"><div class="section-title">◈ SYSTEM DIAGNOSTICS</div><div class="diagnostics"><div class="diag">INTERFACE<strong>ONLINE</strong></div><div class="diag">SPEECH OUTPUT<strong id="speechDiag">AVAILABLE CHECK PENDING</strong></div><div class="diag">WEATHER SERVICE<strong id="weatherDiag">STANDBY</strong></div><div class="diag">VEHICLE LINK<strong>NOT CONNECTED</strong></div></div><p class="note">This is a phone-friendly assistant interface, not a vehicle control system. Test it while parked or away from traffic; never interact with the screen while driving.</p></section>
+<section class="card" style="margin-top:18px"><div class="section-title">◈ SYSTEM DIAGNOSTICS</div><div class="diagnostics"><div class="diag">INTERFACE<strong>ONLINE</strong></div><div class="diag">SPEECH OUTPUT<strong id="speechDiag">AVAILABLE CHECK PENDING</strong></div><div class="diag">WEATHER SERVICE<strong id="weatherDiag">STANDBY</strong></div><div class="diag">AI CONNECTION<strong id="aiDiag">NOT CONFIGURED</strong></div><div class="diag">VEHICLE LINK<strong>NOT CONNECTED</strong></div></div><p class="note">This is a phone-friendly assistant interface, not a vehicle control system. Test it while parked or away from traffic; never interact with the screen while driving.</p></section>
 </main>
 <footer>BUMBLEBEE AI // AUTOBOT INTERFACE // BUILD 02</footer>
 <script>
@@ -72,7 +73,7 @@ const $=id=>document.getElementById(id), chat=$("chat"), input=$("message");
 let recognition=null, carMode=false, audioContext=null;
 function add(text,type="bot"){const el=document.createElement("div");el.className="msg "+type;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
 function speak(text){if(!("speechSynthesis"in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.94;u.pitch=.85;u.onstart=()=>$("status").innerHTML='<i class="dot"></i>TRANSMITTING';u.onend=()=>$("status").innerHTML='<i class="dot"></i>ALL SYSTEMS READY';speechSynthesis.speak(u)}
-function reply(text){const q=text.toLowerCase();let answer;
+async function reply(text){const q=text.toLowerCase();let answer;
 if(/\b(hello|hey|hi)\b/.test(q))answer="Hey driver! Bumblebee is online and ready.";
 else if(q.includes("your name"))answer="Bumblebee! Your Autobot companion.";
 else if(q.includes("how are you"))answer="All systems operational. Ready when you are!";
@@ -81,7 +82,7 @@ else if(q.includes("weather")){loadWeather();answer="Activating the weather modu
 else if(q.includes("car mode")||q.includes("focus mode")){toggleFocus();return}
 else if(q.includes("music"))answer="Music module ready. Use the music button to open your music player.";
 else if(q.includes("startup")){startup();return}
-else answer="Message received, driver! My online AI brain is not connected yet. My voice, dashboard, weather and command modules are ready.";
+else { const handled=await askOnlineAI(text); if(handled)return; answer="Message received, driver! My online AI brain is not connected yet. Use CONNECT AI CORE to add a secure backend connection. My voice, dashboard, weather and command modules are ready."; }
 add("Bumblebee: "+answer);radioFX();if(!carMode)setTimeout(()=>speak(answer),250)}
 function send(){const t=input.value.trim();if(!t)return;add("You: "+t,"user");input.value="";reply(t)}
 $("sendBtn").addEventListener("click",send);input.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
@@ -93,6 +94,36 @@ $("stop").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();if
 $("music").onclick=()=>{add("Bumblebee: Opening your music options in a new tab.");window.open("https://music.youtube.com/","_blank","noopener")};
 function startListening(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add("Bumblebee: Voice recognition is not supported in this browser. Try Chrome.");return}recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;recognition.onstart=()=>{$("mic").textContent="● LISTENING...";$("mic").classList.add("listening");$("voiceMetric").textContent="LISTENING";$("status").innerHTML='<i class="dot"></i>LISTENING'};recognition.onresult=e=>{input.value=e.results[0][0].transcript;send()};recognition.onerror=()=>add("Bumblebee: Microphone unavailable. Check browser permission.");recognition.onend=()=>{$("mic").textContent="🎙 ACTIVATE VOICE";$("mic").classList.remove("listening");$("voiceMetric").textContent="READY";$("status").innerHTML='<i class="dot"></i>ALL SYSTEMS READY'};recognition.start()}
 $("mic").onclick=startListening;
+
+const AI_URL_KEY="bumblebee_ai_endpoint_v1";
+function setAIStatus(state,detail){$("aiMetric").textContent=state;$("aiDiag").textContent=state==="ONLINE"?"CONNECTED":state==="CHECKING"?"CHECKING":state==="ERROR"?"ERROR":"NOT CONFIGURED";$("aiDetail").textContent=detail}
+async function askOnlineAI(message){
+ const endpoint=localStorage.getItem(AI_URL_KEY);
+ if(!endpoint)return false;
+ try{
+  setAIStatus("CHECKING","Contacting your private AI service…");
+  const response=await fetch(endpoint.replace(/\/$/,"")+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:[]})});
+  if(!response.ok)throw new Error("Server returned "+response.status);
+  const data=await response.json();
+  const answer=typeof data.reply==="string"?data.reply:typeof data.response==="string"?data.response:null;
+  if(!answer)throw new Error("Expected JSON containing a reply field");
+  setAIStatus("ONLINE","Private AI service connected");
+  add("Bumblebee: "+answer);radioFX();if(!carMode)setTimeout(()=>speak(answer),250);return true;
+ }catch(error){setAIStatus("ERROR","Connection failed — check backend URL");add("Bumblebee: I couldn't reach the AI service. Check the backend address and that its /chat route is online.");return true}
+}
+async function configureAI(){
+ const current=localStorage.getItem(AI_URL_KEY)||"";
+ const endpoint=prompt("Enter your private AI backend base URL (it must provide POST /chat). Do not paste an API key here.",current);
+ if(endpoint===null)return;
+ if(!endpoint.trim()){localStorage.removeItem(AI_URL_KEY);setAIStatus("OFFLINE","No backend configured");add("Bumblebee: AI connection removed.");return}
+ if(!/^https:\/\//i.test(endpoint.trim())){add("Bumblebee: Please use a secure HTTPS backend address.");return}
+ localStorage.setItem(AI_URL_KEY,endpoint.trim().replace(/\/$/,""));
+ setAIStatus("CHECKING","Backend address saved; testing on next message");
+ add("Bumblebee: Backend address saved. Send me a message to test the AI connection.");
+}
+$("connectAI").addEventListener("click",configureAI);
+if(localStorage.getItem(AI_URL_KEY))setAIStatus("OFFLINE","Backend address saved — awaiting first message");
+
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString();$("timeMetric").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});$("dateMetric").textContent=d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})}tick();setInterval(tick,1000);
 async function loadWeather(){if(!navigator.geolocation){$("weatherMetric").textContent="Location unavailable";return}$("weatherDiag").textContent="REQUESTING LOCATION";$("weatherMetric").textContent="Locating…";navigator.geolocation.getCurrentPosition(async p=>{try{const url="https://api.open-meteo.com/v1/forecast?latitude="+p.coords.latitude+"&longitude="+p.coords.longitude+"&current=temperature_2m,weather_code&temperature_unit=fahrenheit";const r=await fetch(url);if(!r.ok)throw Error("Weather request failed");const data=await r.json();const c=data.current;$("tempMetric").textContent=Math.round(c.temperature_2m)+"°F";$("weatherMetric").textContent=weatherName(c.weather_code);$("weatherDiag").textContent="CONNECTED";$("moduleNote").textContent="Weather updated from your approximate device location."}catch(e){$("weatherMetric").textContent="Service unavailable";$("weatherDiag").textContent="ERROR"}},()=>{$("weatherMetric").textContent="Location permission denied";$("weatherDiag").textContent="PERMISSION NEEDED"},{timeout:10000})}
 function weatherName(code){if(code===0)return"Clear sky";if([1,2,3].includes(code))return"Partly cloudy";if([45,48].includes(code))return"Fog";if([51,53,55,61,63,65,80,81,82].includes(code))return"Rain";if([71,73,75,85,86].includes(code))return"Snow";if([95,96,99].includes(code))return"Thunderstorm";return"Current conditions"}
