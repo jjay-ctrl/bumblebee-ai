@@ -133,13 +133,14 @@ function startListening(){const SR=window.SpeechRecognition||window.webkitSpeech
 $("mic").onclick=startListening;
 
 const AI_URL_KEY="bumblebee_ai_endpoint_v1";
+const AI_TOKEN_KEY="bumblebee_ai_token_v1";
 function setAIStatus(state,detail){$("aiMetric").textContent=state;$("aiDiag").textContent=state==="ONLINE"?"CONNECTED":state==="CHECKING"?"CHECKING":state==="ERROR"?"ERROR":"NOT CONFIGURED";$("aiDetail").textContent=detail}
 async function askOnlineAI(message){
  const endpoint=localStorage.getItem(AI_URL_KEY);
  if(!endpoint)return false;
  try{
   setAIStatus("CHECKING","Contacting your private AI service…");
-  const response=await fetch(endpoint.replace(/\/$/,"")+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:chatHistory.slice(-12)})});
+  const response=await fetch(endpoint.replace(/\/$/,"")+"/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(localStorage.getItem(AI_TOKEN_KEY)||"")},body:JSON.stringify({message,history:chatHistory.slice(-12)})});
   if(!response.ok)throw new Error("Server returned "+response.status);
   const data=await response.json();
   const answer=typeof data.reply==="string"?data.reply:typeof data.response==="string"?data.response:null;
@@ -150,13 +151,17 @@ async function askOnlineAI(message){
 }
 async function configureAI(){
  const current=localStorage.getItem(AI_URL_KEY)||"";
- const endpoint=prompt("Enter your private AI backend base URL (it must provide POST /chat). Do not paste an API key here.",current);
+ const endpoint=prompt("Enter your secure HTTPS backend base URL (no /chat at the end).",current);
  if(endpoint===null)return;
- if(!endpoint.trim()){localStorage.removeItem(AI_URL_KEY);setAIStatus("OFFLINE","No backend configured");add("Bumblebee: AI connection removed.");return}
+ if(!endpoint.trim()){localStorage.removeItem(AI_URL_KEY);localStorage.removeItem(AI_TOKEN_KEY);setAIStatus("OFFLINE","No backend configured");add("Bumblebee: AI connection removed.");return}
  if(!/^https:\/\//i.test(endpoint.trim())){add("Bumblebee: Please use a secure HTTPS backend address.");return}
+ const token=prompt("Enter your private Bumblebee connection token. Never share it.",localStorage.getItem(AI_TOKEN_KEY)||"");
+ if(token===null)return;
+ if(token.trim().length<24){add("Bumblebee: The connection token is too short. Use the generated token from your PC setup.");return}
  localStorage.setItem(AI_URL_KEY,endpoint.trim().replace(/\/$/,""));
- setAIStatus("CHECKING","Backend address saved; testing on next message");
- add("Bumblebee: Backend address saved. Send me a message to test the AI connection.");
+ localStorage.setItem(AI_TOKEN_KEY,token.trim());
+ setAIStatus("CHECKING","Backend address and private token saved; testing on next message");
+ add("Bumblebee: Secure backend settings saved. Send me a message to test the AI connection.");
 }
 $("connectAI").addEventListener("click",configureAI);
 if(localStorage.getItem(AI_URL_KEY))setAIStatus("OFFLINE","Backend address saved — awaiting first message");
