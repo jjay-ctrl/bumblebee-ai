@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101114">
+<title>Bumblebee AI</title>
+
+<style>
+:root {
+  --yellow: #ffc928;
+  --orange: #ff8c19;
+  --black: #101114;
+  --panel: #1b1e23;
+  --white: #f4f4f4;
+  --gray: #9299a3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--white);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 20px;
+  border-bottom: 1px solid #39332a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: var(--yellow);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.status {
+  color: #78df9b;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px;
+}
+
+.hero {
+  text-align: center;
+  padding: 30px 10px 20px;
+}
+
+.emblem {
+  width: 125px;
+  height: 125px;
+  margin: auto;
+  border: 3px solid var(--yellow);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--yellow);
+  font-size: 48px;
+  font-weight: bold;
+  box-shadow: 0 0 30px #ffc92830;
+  animation: pulse 2.5s infinite;
+}
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 38px #ffc92880; }
+}
+
+.hero h1 {
+  color: var(--yellow);
+  letter-spacing: 5px;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: var(--gray);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #34373d;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 15px 0;
+}
+
+.panel-title {
+  color: var(--yellow);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.chat {
+  height: 230px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.message {
+  background: #292d34;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  border-left: 3px solid var(--yellow);
+}
+
+.bot {
+  border-left: 3px solid #e78b22;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #101114;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 13px;
+  color: white;
+}
+
+button {
+  background: var(--yellow);
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active { opacity: .7; }
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.control {
+  background: #242830;
+  color: white;
+  border: 1px solid #444;
+  min-height: 65px;
+}
+
+.control span {
+  display: block;
+  color: var(--yellow);
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+
+.mic {
+  width: 100%;
+  margin-top: 12px;
+  background: var(--orange);
+  color: white;
+}
+
+.mic.listening {
+  background: #b52b2b;
+}
+
+.small {
+  font-size: 11px;
+  color: var(--gray);
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  color: #747982;
+  font-size: 10px;
+  padding: 25px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">BUMBLEBEE</div>
+  <div class="status" id="status">● SYSTEM READY</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="emblem">B</div>
+  <h1>BEE ONLINE</h1>
+  <div class="subtitle">AUTOBOT PERSONAL ASSISTANT</div>
+</section>
+
+<section class="panel">
+  <div class="panel-title">COMMUNICATION SYSTEM</div>
+
+  <div class="chat" id="chat">
+    <div class="message bot">
+      Bumblebee: Bee online! Systems operational.
+      Good to have you back, driver!
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input id="message" placeholder="Talk to Bumblebee..."
+      autocomplete="off">
+    <button onclick="sendMessage()">SEND</button>
+  </div>
+
+  <button class="mic" id="mic" onclick="startListening()">
+    🎙 ACTIVATE MICROPHONE
+  </button>
+
+  <p class="small">
+    Demo communication mode. Voice recognition requires browser
+    microphone support and permission.
+  </p>
+</section>
+
+<section class="panel">
+  <div class="panel-title">AUTOBOT SYSTEMS</div>
+
+  <div class="controls">
+    <button class="control" onclick="startup()">
+      <span>⚡</span>STARTUP
+    </button>
+
+    <button class="control" onclick="carMode()">
+      <span>🚘</span>CAR MODE
+    </button>
+
+    <button class="control" onclick="radioFX()">
+      <span>〰</span>RADIO FX
+    </button>
+
+    <button class="control" onclick="weather()">
+      <span>☀</span>WEATHER
+    </button>
+
+    <button class="control" onclick="music()">
+      <span>♫</span>MUSIC
+    </button>
+
+    <button class="control" onclick="stopVoice()">
+      <span>■</span>STOP VOICE
+    </button>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-title">SYSTEM DIAGNOSTICS</div>
+  <p class="small" id="diagnostics">
+    AI ENGINE: DEMO MODE<br>
+    VOICE ENGINE: BROWSER SPEECH<br>
+    RADIO EFFECTS: READY<br>
+    VEHICLE CONNECTION: NOT CONNECTED
+  </p>
+</section>
+
+</main>
+
+<footer>
+  BUMBLEBEE AI · AUTOBOT INTERFACE · VERSION 1.0
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const statusText = document.getElementById("status");
+
+let carModeActive = false;
+let recognition = null;
+let audioContext = null;
+
+function addMessage(text, type) {
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent = text;
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    addMessage("Speech is not supported in this browser.", "bot");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 0.94;
+  utterance.pitch = 0.85;
+  utterance.volume = 1;
+
+  utterance.onstart = () => {
+    statusText.textContent = "● TRANSMITTING";
+  };
+
+  utterance.onend = () => {
+    statusText.textContent = "● SYSTEM READY";
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function radioFX() {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    audioContext = audioContext || new AudioContextClass();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const duration = 0.35;
+    const buffer = audioContext.createBuffer(
+      1,
+      audioContext.sampleRate * duration,
+      audioContext.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) *
+        (1 - i / data.length);
+    }
+
+    const source = audioContext.createBufferSource();
+    const gain = audioContext.createGain();
+
+    source.buffer = buffer;
+    gain.gain.value = 0.12;
+
+    source.connect(gain);
+    gain.connect(audioContext.destination);
+
+    source.start();
+  } catch (error) {
+    console.log("Audio unavailable", error);
+  }
+}
+
+function respond(text) {
+  const message = text.toLowerCase();
+  let reply;
+
+  if (message.includes("hello") || message.includes("hey")) {
+    reply = "Hey driver! Bumblebee is ready for action.";
+  } else if (message.includes("your name")) {
+    reply = "Bumblebee! Your favorite Autobot companion.";
+  } else if (message.includes("systems online")) {
+    reply = "Bee online! Systems operational. Good to have you back, driver.";
+  } else if (message.includes("car mode")) {
+    carMode();
+    return;
+  } else if (message.includes("music")) {
+    reply = "Music systems ready! What would you like to listen to?";
+  } else if (message.includes("weather")) {
+    reply = "Weather systems are awaiting an online weather connection.";
+  } else if (message.includes("how are you")) {
+    reply = "All systems operational! Ready when you are.";
+  } else {
+    reply = "Message received, driver! My online AI brain has not been connected yet. I'm ready for the next upgrade.";
+  }
+
+  addMessage("Bumblebee: " + reply, "bot");
+  radioFX();
+  setTimeout(() => speak(reply), 400);
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage("You: " + text, "user");
+  input.value = "";
+  respond(text);
+}
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+
+function startup() {
+  const reply =
+    "Bee online! Systems operational. Good to have you back, driver!";
+  addMessage("Bumblebee: " + reply, "bot");
+  radioFX();
+  setTimeout(() => speak(reply), 400);
+}
+
+function carMode() {
+  carModeActive = !carModeActive;
+
+  const reply = carModeActive
+    ? "Car mode activated. I'll keep communications short, driver."
+    : "Car mode deactivated.";
+
+  addMessage("Bumblebee: " + reply, "bot");
+  speak(reply);
+}
+
+function weather() {
+  const reply =
+    "Weather module selected. An online weather service is needed for live forecasts.";
+  addMessage("Bumblebee: " + reply, "bot");
+  speak(reply);
+}
+
+function music() {
+  const reply =
+    "Music module selected. Your music player can be opened separately.";
+  addMessage("Bumblebee: " + reply, "bot");
+  speak(reply);
+}
+
+function stopVoice() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+  statusText.textContent = "● SYSTEM READY";
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    addMessage(
+      "Voice recognition isn't supported here. Try Chrome on Android.",
+      "bot"
+    );
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  const mic = document.getElementById("mic");
+
+  recognition.onstart = () => {
+    mic.textContent = "● LISTENING...";
+    mic.classList.add("listening");
+    statusText.textContent = "● LISTENING";
+  };
+
+  recognition.onresult = event => {
+    input.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = () => {
+    addMessage(
+      "Microphone error. Check your browser permission.",
+      "bot"
+    );
+  };
+
+  recognition.onend = () => {
+    mic.textContent = "🎙 ACTIVATE MICROPHONE";
+    mic.classList.remove("listening");
+    statusText.textContent = "● SYSTEM READY";
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
